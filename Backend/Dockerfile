@@ -1,4 +1,13 @@
-# Use the same PHP base and production dependency install as Dockerfile.standard
+# STAGE 1: Install production dependencies
+FROM composer:2 AS builder
+
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --optimize-autoloader --no-scripts
+COPY . .
+RUN composer dump-autoload --no-dev --optimize
+
+# STAGE 2: Build the PHP runtime image
 FROM php:8.4-cli
 
 # Install system packages and PHP extensions required by the application
@@ -9,16 +18,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy Composer from the official Composer image
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-
 WORKDIR /var/www/html
 
-# Copy application source code
-COPY . .
-
-# Install production dependencies from composer.lock
-RUN composer install --no-dev --optimize-autoloader
+# Copy application source and Composer dependencies from the builder stage
+COPY --from=builder /app /var/www/html
 
 # Ensure Laravel can write to storage and cache directories
 RUN chmod -R 775 storage bootstrap/cache
