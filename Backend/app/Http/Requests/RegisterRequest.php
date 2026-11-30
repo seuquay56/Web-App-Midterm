@@ -27,7 +27,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             // unique:users,email checks the user table for that email
-            'email' => ['required', 'string', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             // confirmed: requires a matching password_confirmation field
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];

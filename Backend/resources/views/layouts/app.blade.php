@@ -10,6 +10,8 @@
     {{-- , 'resources/js/app.js' --}}
     @vite(['resources/sass/app.scss']) 
 
+    @yield('vite')
+
     @yield('css')
 
     @yield('style')

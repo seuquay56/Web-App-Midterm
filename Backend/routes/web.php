@@ -12,7 +12,7 @@ use App\Http\Controllers\AuthController;
 Route::redirect('/', '/home');
 Route::get('/home', function() {
     return view('home');
-})->middleware('auth:sanctum');
+})->name('home');
 
 // Hien thi giao dien register
 Route::get('/register', [AuthController::class, 'show_register'])->name('register');

@@ -7,7 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NoteController;
 
 Route::get('/user', function (Request $request) {
-    return $request->user();
+    return response()->json(['user' => $request->user()]);
 })->middleware('auth:sanctum');
 
 // Health endpoint
@@ -31,6 +31,8 @@ Route::get('/health', function () {
 // Register endpoint
 Route::post('/register', [AuthController::class, 'register']);
 
+Route::post('/login', [AuthController::class, 'login']);
+
 // Read endpoint
 Route::get('/notes', [NoteController::class, 'index'])->middleware('auth:sanctum');
 
@@ -38,8 +40,19 @@ Route::get('/notes', [NoteController::class, 'index'])->middleware('auth:sanctum
 Route::put('/notes/{id}', [NoteController::class, 'update'])->middleware('auth:sanctum');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', function (Request $request) {
+        $token = $request->user()->currentAccessToken();
+        if ($token) {
+            $token->delete();
+        }
+
+        return response()->json(['message' => 'Logged out successfully.']);
+    });
+
     Route::get('/notes', [NoteController::class, 'index']);
+
     Route::post('/notes', [NoteController::class, 'store']);
+
     Route::put('/notes/{id}', [NoteController::class, 'update']);
 });
 
