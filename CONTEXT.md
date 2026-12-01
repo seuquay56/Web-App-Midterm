@@ -2,24 +2,22 @@
 
 > **Môn học:** Web Programming & Applications (503073) – HK1 2026–2027  
 > **Đề tài:** Đề tài 4 – Containerization (Docker)  
-> **Nhánh Git hiện tại:** `backend-khiem` (nhánh `main` hiện mới chỉ có `README.md`)
-
 ---
 
 ## 1. Dự án đang làm về gì?
 
-Dự án xây dựng một **ứng dụng Web quản lý ghi chú (Notes API)** sử dụng **Laravel 13 (PHP 8.3+)** kết hợp **Laravel Sanctum** để minh họa kiến trúc **multi-service containerization với Docker** (Web App + Database + Cache).
+Dự án xây dựng một **ứng dụng Web quản lý ghi chú** sử dụng **Laravel 13 (PHP 8.3+)** và **Laravel Sanctum**, với mục tiêu triển khai theo kiến trúc container nhiều service.
 
 ### Cấu trúc thư mục hiện có
 - `README.md`: Mô tả ngắn tên môn học và đề tài.
 - `Backend/`: Ứng dụng Laravel 13 (được tái sử dụng và chỉnh sửa từ đồ án cuối kỳ).
-  - `app/Http/Controllers/AuthController.php`: Xử lý đăng ký tài khoản (`POST /api/register`) và cấp Sanctum token.
+  - `app/Http/Controllers/AuthController.php`: Xử lý đăng ký, đăng nhập và cấp Sanctum token.
   - `app/Http/Controllers/NoteController.php`: CRUD ghi chú (`index`, `store`, `update`, `destroy`) gắn với `user_id`.
   - `app/Models/Note.php`, `app/Models/User.php`: Eloquent models.
   - `database/migrations/`: Migration cho `users`, `cache`, `jobs`, `personal_access_tokens`, `notes`.
-  - `database/seeders/DatabaseSeeder.php`: Tạo 1 user mẫu (`test@example.com`).
-  - `Database/init.sql`: File SQL test tạo bảng `tasks` và insert 2 dòng mẫu.
-  - `routes/api.php`: Định nghĩa các endpoint `/health`, `/register`, `/notes`, `/user`.
+  - `database/seeders/DatabaseSeeder.php`: Tạo user mẫu `test@example.com`.
+  - `routes/api.php`: Định nghĩa health check, auth, user và CRUD notes.
+  - `resources/views/`, `resources/js/`: Giao diện đăng nhập, đăng ký và CRUD notes.
   - `Dockerfile` & `.dockerignore`: Cấu hình Docker bước đầu cho Backend.
 - `docs/API-Collections/`: Bộ tài liệu & request test API định dạng Bruno / OpenCollection (`Health`, `Register`, `Create`, `Read`, `Update`, `Delete`).
 
@@ -33,17 +31,16 @@ Dự án xây dựng một **ứng dụng Web quản lý ghi chú (Notes API)** 
 
 ### Đã hoàn thành / Có nền tảng
 - [x] Khởi tạo repo Git, có nhánh `main` và nhánh làm việc `backend-khiem`.
-- [x] Có Backend Laravel 13 với xác thực Sanctum (`POST /api/register`) và CRUD `notes` (`GET`, `POST`, `PUT`, `DELETE /api/notes`).
+- [x] Có Backend Laravel 13 với đăng ký/đăng nhập Sanctum và CRUD `notes`.
+- [x] Có giao diện Blade cho đăng nhập, đăng ký và CRUD notes.
 - [x] Có endpoint `/api/health` kiểm tra DB và trả về hostname của container.
 - [x] Có **1 Dockerfile chuẩn** (`Backend/Dockerfile`, single-stage từ `php:8.5-cli`).
 - [x] Có tài liệu API collection trong `docs/API-Collections/`.
 
-### Các lỗi / điểm chưa khớp cần sửa ngay trong code hiện tại
-1. **`Backend/routes/api.php` (dòng 49):** Có lỗi chính tả `'up   ate'` thay vì `'update'`, đồng thời đang bị lặp (duplicate) các route `/notes` ở nhiều block khác nhau.
-2. **`Backend/Database/init.sql` vs Migrations:** `init.sql` đang tạo bảng `tasks`, trong khi Laravel migration và `NoteController` dùng bảng `notes` và `users`. Cần đồng bộ lại.
-3. **`Backend/.env.example`:** Đang cấu hình mặc định `DB_CONNECTION=sqlite` và `CACHE_STORE=database`, chưa trỏ sang MySQL và Redis trong Docker network.
-4. **`Backend/.dockerignore`:** Đang ghi `/.vendor`, `/.node_modules`, `/.storage/logs/*` (dư dấu `/` và `.` ở `vendor`, `node_modules`), dẫn đến `COPY . .` có thể copy nhầm thư mục lớn vào image.
-5. **Thiếu `login` endpoint:** Hiện chỉ có `/register`, chưa có `/login` để đăng nhập lại bằng tài khoản test/admin có sẵn.
+### Cấu hình hiện tại
+- `.env.example` dùng SQLite và database cache cho môi trường local. Cần override biến môi trường khi triển khai với MySQL/Redis.
+- Dockerfile cài MySQL PDO và Redis extension, nhưng Compose và tích hợp Redis vào ứng dụng chưa có.
+- `.dockerignore` loại trừ đúng `.env`, `vendor`, `node_modules` và log storage.
 
 ---
 
@@ -57,8 +54,8 @@ Dự án xây dựng một **ứng dụng Web quản lý ghi chú (Notes API)** 
   - Cấu hình đầy đủ `healthcheck`, `restart` policy, `depends_on` (kèm `condition: service_healthy`), `networks`, `volumes`.
 - [ ] **Dockerfile thứ 2 (Multi-stage Build):** Tạo thêm `Dockerfile.multistage` (hoặc target multi-stage) để chạy thực nghiệm so sánh với `Backend/Dockerfile` hiện tại.
 - [ ] **Tích hợp Redis Cache thực tế vào app:** Dùng Redis để cache danh sách notes / session / hoặc tạo endpoint/chức năng demo cache hit/miss rõ ràng.
-- [ ] **Giao diện Demo (UI/UX – 0.5đ):** Hiện chưa có Frontend. Cần làm giao diện web (Blade/HTML+JS hoặc SPA) có nút thao tác trực quan để demo CRUD, xem container ID, trạng thái DB/Redis, test cache hit/miss, và test recovery khi crash service.
-- [ ] **Seed dữ liệu & Tài khoản test/admin:** Cập nhật `DatabaseSeeder.php` (hoặc `init.sql`) để có sẵn tài khoản test/admin + dữ liệu mẫu khi khởi chạy.
+- [ ] **Mở rộng giao diện Demo:** Giao diện CRUD notes đã có; cần bổ sung hiển thị trạng thái DB/Redis, cache hit/miss và demo recovery khi crash service.
+- [ ] **Seed dữ liệu mẫu:** Seeder hiện tạo user mẫu; cân nhắc thêm notes mẫu để demo CRUD sau khi khởi chạy.
 
 ### B. Thí nghiệm bắt buộc (Đo đạc thực tế & phân tích Root Cause)
 - [ ] **Thí nghiệm 1 – Dockerfile chuẩn vs Multi-stage Build:**
