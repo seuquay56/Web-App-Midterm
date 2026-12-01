@@ -6,7 +6,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
@@ -44,7 +44,7 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             return response()->json([
-                'message' => 'Invalid credentials.'
+                'message' => 'Email or password is incorrect.'
             ], 401);
         }
 
@@ -54,6 +54,7 @@ class AuthController extends Controller
             'message' => 'Login successful.',
             'user' => $user,
             'token' => $token,
+            'redirect' => route('home'),
         ], 200);
     }
 
