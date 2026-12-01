@@ -2,13 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\LoginRequest;
+use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    public function show_register() {
+        return view('authentications.register');
+    }
+
+    public function show_login() {
+        return view('authentications.login');
+    }
+
     public function register(RegisterRequest $request){
         // validated() only the fields that have rules,
         // The confirmation field isn't included
@@ -18,7 +27,8 @@ class AuthController extends Controller
         return response() -> json(
             ['user' => $user,
             // createToken('web')->plainTextToken: issues the token
-             'token' => $user->createToken('web')->plainTextToken]
+             'token' => $user->createToken('web')->plainTextToken,
+             'redirect' => route('home')]
              , 201
         );
     }

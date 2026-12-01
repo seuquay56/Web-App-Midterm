@@ -3,6 +3,10 @@
 
 @section('title', 'Register')
 
+@section('vite')
+    @vite(['resources/js/register.js'])
+@endsection
+
 @section('navbar')
     <a href="{{ route('login') }}"
        class="btn btn-gc-outline rounded-pill px-3 px-md-4 py-2 fw-semibold">
@@ -28,7 +32,9 @@
                     </p>
                 </div>
 
-                <form action="/register" method="POST">
+                <div id="message" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+
+                <form action="/api/register" method="POST" id="registerForm">
                     @csrf
 
                     {{-- Name --}}

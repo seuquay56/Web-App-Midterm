@@ -7,7 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NoteController;
 
 Route::get('/user', function (Request $request) {
-    return $request->user();
+    return response()->json(['user' => $request->user()]);
 })->middleware('auth:sanctum');
 
 // Health endpoint
@@ -31,14 +31,23 @@ Route::get('/health', function () {
 // Register endpoint
 Route::post('/register', [AuthController::class, 'register']);
 
+Route::post('/login', [AuthController::class, 'login']);
+
 // Read endpoint
 Route::get('/notes', [NoteController::class, 'index'])->middleware('auth:sanctum');
 
 // Update endpoint
 Route::put('/notes/{id}', [NoteController::class, 'update'])->middleware('auth:sanctum');
 
+// Note endpoint
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/notes', [NoteController::class, 'index']);
+    Route::post('/notes', [NoteController::class, 'store']);
+    Route::put('/notes/{id}', [NoteController::class, 'update']);
+    Route::delete('/notes/{id}', [NoteController::class, 'destroy']);
+});
 // Delete endpoint
-Route::delete('/notes/{id}', [NoteController::class, 'destroy'])->middleware('auth:sanctum');
+//Route::delete('/notes/{id}', [NoteController::class, 'destroy'])->middleware('auth:sanctum');
 
 // Login endpoint
 Route::post('/login', [AuthController::class, 'login']);

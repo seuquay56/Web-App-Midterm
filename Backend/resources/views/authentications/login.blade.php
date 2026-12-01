@@ -2,6 +2,10 @@
 
 @section('title', 'Sign in')
 
+@section('vite')
+    @vite(['resources/js/login.js'])
+@endsection
+
 @section('navbar')
     <a href="{{ route('register') }}"
        class="btn btn-gc-outline rounded-pill px-3 px-md-4 py-2 fw-semibold">
@@ -10,10 +14,6 @@
 @endsection
 
 @section('content')
-
-@if (auth()->check()) 
-    route('home')
-@endif
 
 <div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center px-3 py-5">
 
@@ -38,8 +38,10 @@
 
                 </div>
 
+                <div id="message" class="alert alert-danger d-none" role="alert" aria-live="polite"></div>
+
                 {{-- Login Form --}}
-                <form action="/login" method="POST">
+                <form action="/api/login" method="POST" id="loginForm">
 
                     @csrf
 
@@ -119,20 +121,10 @@
                         </div>
 
                         @error('password')
-                            <div class="text-danger small mt-2">
+                            <div class="text-danger small mt-2" id="message">
                                 {{ $message }}
                             </div>
                         @enderror
-
-                    </div>
-
-                    {{-- Forgot Password --}}
-                    <div class="text-end mb-4">
-
-                        <a href="{{ route('password.request') }}"
-                           class="text-link text-secondary small text-decoration-none">
-                            Forgot password?
-                        </a>
 
                     </div>
 
