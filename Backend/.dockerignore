@@ -1,4 +1,13 @@
 .env
-/.vendor
-/.node_modules
-/.storage/logs/*
+
+# Dependencies
+/vendor
+/node_modules
+
+# Vite generated files
+/public/build
+/public/hot
+
+# Git and logs
+/.git
+/storage/logs/*
