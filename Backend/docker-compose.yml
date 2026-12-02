@@ -1,7 +1,7 @@
-env_file: .env
-
 services:
   app:
+    env_file: .env
+
     build:
       context: .
       dockerfile: Dockerfile
@@ -24,6 +24,9 @@ services:
       - mariadb
       - redis
 
+    networks:
+      - notes-net
+
     restart: unless-stopped
 
   mariadb:
@@ -33,16 +36,26 @@ services:
       MARIADB_DATABASE: ${DB_DATABASE}
       MARIADB_USER: ${DB_USERNAME}
       MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
 
     volumes:
       - mariadb_data:/var/lib/mysql
+
+    networks:
+      - notes-net
 
     restart: unless-stopped
 
   redis:
     image: redis:7-alpine
 
+    networks:
+      - notes-net
+
     restart: unless-stopped
 
 volumes:
   mariadb_data:
+
+networks:
+  notes-net:
