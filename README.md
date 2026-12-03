@@ -2,6 +2,10 @@
 
 NoteApp is a personal notes application built for Topic 4: Containerization (Docker). The Laravel application provides the web pages and REST API. MariaDB stores users and notes, and Redis is used for caching.
 
+Link to the technical video: https://youtu.be/4wxryFhiCzA
+
+Link repo: https://github.com/seuquay56/Web-App-Midterm
+
 ## Project files
 
 - `note-web/` – Laravel application, frontend assets, migrations, and Docker configuration.
@@ -76,7 +80,22 @@ docker compose -f .\note-web\docker-compose.yml logs --tail=50 mariadb
 
 MariaDB data is stored in the `mariadb_data` volume. Running `docker compose down` does not remove this volume.
 
-### 6. Test the API with Bruno
+### 6. Test Account
+
+No test or admin account is pre-created in the database.
+
+To test the application:
+
+1. Open `http://localhost:8000/register`.
+2. Register a new account with your name, email, and password.
+3. Open `http://localhost:8000/login` and sign in using the account you just created.
+4. Go to the notes page and test creating, viewing, editing, and deleting notes.
+
+For Bruno testing, run the **Register Endpoint** request first. Then use the same email and password in the **Login Endpoint** request.
+
+The email and password in the Bruno requests are sample values. They are not existing database credentials.
+
+### 7. Test the API with Bruno
 
 Open the `docs/API-Collections/` folder in Bruno and send the requests to `http://localhost:8000`.
 
@@ -91,7 +110,7 @@ Open the `docs/API-Collections/` folder in Bruno and send the requests to `http:
 | DELETE | `/api/notes/{id}` | Bearer token |
 | GET | `/api/health` | Not required |
 
-Log in first and use the returned Sanctum token for the protected requests. Before running the Delete request, make sure its method is set to `DELETE`.
+Log in first and use the returned Sanctum token for the protected requests.
 
 ## Useful Docker commands
 
