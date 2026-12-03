@@ -1,74 +1,124 @@
-# NoteApp
+# Web-App-Midterm (NoteApp)
 
-NoteApp is a web application for creating and managing personal notes. This
-document describes the frontend pages and workflows that are implemented in
-the current project.
+Project for **Web Programming & Applications – Topic 4: Containerization (Docker)**.
 
-## Technology
+A personal Notes Management System (**NoteApp**) built with **Laravel 13** (REST API + Sanctum + Blade + Vanilla JS + Bootstrap/Sass + Vite), running alongside **MariaDB** and **Redis**.
 
-- PHP 8.3 or later
-- Laravel Framework 13.43.0
-- Laravel Sanctum 4.5.0 for bearer-token authentication
-- Blade templates and vanilla JavaScript (`fetch` API)
-- Bootstrap 5.3.8 and Sass 1.108.2 for styling
-- Vite 7.3.8 for frontend asset builds
+---
 
-## Completed frontend pages
+## Project Structure
 
-### Sign in — `/login`
+- `note-web/`: Laravel application source code (Backend API + Frontend Blade/Vite), `Dockerfile`, `Dockerfile.standard`, and `docker-compose.yml`.
+- `docs/API-Collections/`: Bruno request collection for testing the 8 API endpoints.
 
-Users can enter an email address and password and submit the sign-in form.
-Successful authentication stores the returned bearer token and user data in
-browser `localStorage`, then redirects to the notes page. Failed requests show
-an error message. The page links to account registration.
+---
 
-### Create account — `/register`
+## Option 1: Run with Docker Compose (Recommended)
 
-The registration form collects a full name, email address, password, and
-password confirmation. On successful registration, the returned token and
-user data are stored in `localStorage` and the user is redirected to the notes
-page. Validation or registration errors are displayed on the page. A link
-returns existing users to sign in.
+### 1. Prerequisites
+- **Docker Desktop** (or Docker Engine + Docker Compose) installed.
 
-### Notes — `/home`
+### 2. Configure Environment Variables
+Create `note-web/.env` from `note-web/.env.example`:
 
-The notes page displays the signed-in user's name and email, a form for a note
-title and content, and the user's notes. It supports:
+```powershell
+Copy-Item note-web/.env.example note-web/.env
+```
 
-- Creating a note and refreshing the displayed list.
-- Editing a note inline, saving changes, or cancelling an edit.
-- Deleting a note.
-- Showing an empty state when the user has no notes.
-- Displaying success and error alerts; these alerts automatically disappear
-  after three seconds.
-- Signing out, which revokes the current token and returns the user to
-  `/login`.
+Open `note-web/.env` and configure the database and Redis variables required by Docker Compose:
 
-The root path `/` redirects to `/home`. The notes page requires a stored token;
-if a protected API request returns `401`, the token and cached user data are
-cleared and the browser returns to sign in.
+```env
+APP_KEY=base64:...   # Can be left blank and generated in step 4
 
-## User workflow
+DB_CONNECTION=mariadb
+DB_HOST=mariadb
+DB_PORT=3306
+DB_DATABASE=notes_db
+DB_USERNAME=notes_user
+DB_PASSWORD=your_password
+DB_ROOT_PASSWORD=your_root_password
 
-1. A new user opens `/register` and submits their details. Existing users open
-   `/login` and submit their credentials.
-2. The app receives a Sanctum bearer token, saves it in `localStorage`, and
-   redirects to `/home`.
-3. The notes page uses the token to load the current user and their notes.
-4. The user can create, edit, or delete notes. Changes are sent to the API and
-   the list is reloaded to reflect the result.
-5. The user selects **Sign out** to revoke the token and clear local
-   authentication data.
+REDIS_HOST=redis
+REDIS_PORT=6379
+```
 
-## Scope limitations
+> **Note:** Never commit `.env` files containing real passwords or secrets to Git.
 
-- The interface currently covers registration, sign-in, and basic personal
-  note CRUD only. Password reset, email verification, profile management,
-  search, categories, attachments, and pagination are not implemented.
-- There is no frontend dashboard for container status, Redis/cache activity,
-  or crash/recovery demonstrations.
-- Docker Compose orchestration and application-level Redis cache integration
-  are not included in the current implementation.
-- The local example configuration uses SQLite. The backend also has database
-  configuration for other drivers, but deployment configuration is outside
-  this frontend scope.
+### 3. Build and Start Containers
+Run from the project root directory:
+
+```powershell
+docker compose -f note-web/docker-compose.yml up -d --build
+```
+
+Verify that all 3 services (`app`, `mariadb`, `redis`) are running:
+
+```powershell
+docker compose -f note-web/docker-compose.yml ps
+```
+
+### 4. Generate `APP_KEY` (if needed) and Run Migrations
+
+```powershell
+docker compose -f note-web/docker-compose.yml exec -T app php artisan key:generate
+docker compose -f note-web/docker-compose.yml exec -T app php artisan migrate
+```
+
+> **Note:** Do not run `--seed` with the `--no-dev` image built from `Dockerfile`, because `fakerphp/faker` is listed under `require-dev`.
+
+### 5. Access the Application
+- **Web UI:** `http://localhost:8000` (redirects `/` to `/home`, plus `/login` and `/register`)
+- **Health Check API:** `http://localhost:8000/api/health` (returns `{"db":"ok", ...}` with HTTP `200`)
+
+### Useful Docker Commands
+```powershell
+# View container logs
+docker compose -f note-web/docker-compose.yml logs --tail=20 app mariadb redis
+
+# Stop and remove containers (database data persists in the mariadb_data volume)
+docker compose -f note-web/docker-compose.yml down
+```
+
+---
+
+## Option 2: Run Directly on Local Machine (Without Docker)
+
+### 1. Prerequisites
+- **PHP >= 8.3** (with `pdo_sqlite` or `pdo_mysql` extension enabled)
+- **Composer**
+- **Node.js >= 20** (tested with Node.js `v22.15.0`) & **npm**
+
+### 2. Installation and Setup
+
+```powershell
+cd note-web
+
+# Install PHP & Node dependencies
+composer install
+npm install
+
+# Create .env (defaults to SQLite in .env.example)
+Copy-Item .env.example .env
+
+# Generate application key and run migrations
+php artisan key:generate
+php artisan migrate
+```
+
+### 3. Build Frontend Assets and Start Server
+
+```powershell
+# Build Vite assets (or run "npm run dev" in a separate terminal for hot reload)
+npm run build
+
+# Start Laravel development server
+php artisan serve
+```
+
+Access the application at: `http://127.0.0.1:8000` (or `http://localhost:8000`).
+
+---
+
+## API Testing with Bruno
+Open `docs/API-Collections/` in **Bruno** to test the endpoints (`/api/register`, `/api/login`, `/api/logout`, `/api/notes`, `/api/health`).
+> **Note:** Make sure the HTTP method in `Delete endpoint.yml` is set to `DELETE` before running it.

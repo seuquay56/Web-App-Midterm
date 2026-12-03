@@ -33,6 +33,7 @@ Route::post('/register', [AuthController::class, 'register']);
 
 Route::post('/login', [AuthController::class, 'login']);
 
+<<<<<<< HEAD:Backend/routes/api.php
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', function (Request $request) {
         $token = $request->user()->currentAccessToken();
@@ -43,8 +44,26 @@ Route::middleware('auth:sanctum')->group(function () {
         return response()->json(['message' => 'Logged out successfully.']);
     });
 
+=======
+// Read endpoint
+Route::get('/notes', [NoteController::class, 'index'])->middleware('auth:sanctum');
+
+// Update endpoint
+Route::put('/notes/{id}', [NoteController::class, 'update'])->middleware('auth:sanctum');
+
+// Note endpoint
+Route::middleware('auth:sanctum')->group(function () {
+>>>>>>> main:note-web/routes/api.php
     Route::get('/notes', [NoteController::class, 'index']);
     Route::post('/notes', [NoteController::class, 'store']);
     Route::put('/notes/{id}', [NoteController::class, 'update']);
     Route::delete('/notes/{id}', [NoteController::class, 'destroy']);
 });
+// Delete endpoint
+//Route::delete('/notes/{id}', [NoteController::class, 'destroy'])->middleware('auth:sanctum');
+
+// Login endpoint
+Route::post('/login', [AuthController::class, 'login']);
+
+// Logout endpoint
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
