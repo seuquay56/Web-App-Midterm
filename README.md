@@ -2,33 +2,33 @@
 
 Project for **Web Programming & Applications – Topic 4: Containerization (Docker)**.
 
-Ứng dụng quản lý ghi chú cá nhân (**NoteApp**) xây dựng bằng **Laravel 13** (API + Sanctum + Blade + Vanilla JS + Bootstrap/Sass + Vite), chạy cùng **MariaDB** và **Redis**.
+A personal Notes Management System (**NoteApp**) built with **Laravel 13** (REST API + Sanctum + Blade + Vanilla JS + Bootstrap/Sass + Vite), running alongside **MariaDB** and **Redis**.
 
 ---
 
-## Cấu trúc thư mục
+## Project Structure
 
-- `note-web/`: Mã nguồn ứng dụng Laravel (Backend API + Frontend Blade/Vite), `Dockerfile`, `Dockerfile.standard`, và `docker-compose.yml`.
-- `docs/API-Collections/`: Bộ request Bruno để kiểm thử 8 endpoint API.
+- `note-web/`: Laravel application source code (Backend API + Frontend Blade/Vite), `Dockerfile`, `Dockerfile.standard`, and `docker-compose.yml`.
+- `docs/API-Collections/`: Bruno request collection for testing the 8 API endpoints.
 
 ---
 
-## Cách 1: Chạy bằng Docker Compose (Khuyên dùng)
+## Option 1: Run with Docker Compose (Recommended)
 
-### 1. Yêu cầu
-- Đã cài đặt **Docker Desktop** (hoặc Docker Engine + Docker Compose).
+### 1. Prerequisites
+- **Docker Desktop** (or Docker Engine + Docker Compose) installed.
 
-### 2. Cấu hình biến môi trường
-Tạo file `note-web/.env` từ `note-web/.env.example`:
+### 2. Configure Environment Variables
+Create `note-web/.env` from `note-web/.env.example`:
 
 ```powershell
 Copy-Item note-web/.env.example note-web/.env
 ```
 
-Mở `note-web/.env` và bổ sung các biến phục vụ Docker Compose (MariaDB & Redis):
+Open `note-web/.env` and configure the database and Redis variables required by Docker Compose:
 
 ```env
-APP_KEY=base64:...   # Có thể để trống rồi generate ở bước 4
+APP_KEY=base64:...   # Can be left blank and generated in step 4
 
 DB_CONNECTION=mariadb
 DB_HOST=mariadb
@@ -42,83 +42,83 @@ REDIS_HOST=redis
 REDIS_PORT=6379
 ```
 
-> **Lưu ý:** Không commit file `.env` chứa mật khẩu thật lên Git.
+> **Note:** Never commit `.env` files containing real passwords or secrets to Git.
 
-### 3. Build và khởi chạy các container
-Chạy từ thư mục gốc của dự án:
+### 3. Build and Start Containers
+Run from the project root directory:
 
 ```powershell
 docker compose -f note-web/docker-compose.yml up -d --build
 ```
 
-Kiểm tra trạng thái 3 services (`app`, `mariadb`, `redis`):
+Verify that all 3 services (`app`, `mariadb`, `redis`) are running:
 
 ```powershell
 docker compose -f note-web/docker-compose.yml ps
 ```
 
-### 4. Tạo `APP_KEY` (nếu chưa có) và chạy Migration
+### 4. Generate `APP_KEY` (if needed) and Run Migrations
 
 ```powershell
 docker compose -f note-web/docker-compose.yml exec -T app php artisan key:generate
 docker compose -f note-web/docker-compose.yml exec -T app php artisan migrate
 ```
 
-> **Lưu ý:** Không chạy `--seed` với image build bằng `Dockerfile` (`--no-dev`) vì `fakerphp/faker` nằm trong `require-dev`.
+> **Note:** Do not run `--seed` with the `--no-dev` image built from `Dockerfile`, because `fakerphp/faker` is listed under `require-dev`.
 
-### 5. Truy cập ứng dụng
-- **Giao diện Web:** `http://localhost:8000` (tự chuyển hướng `/home`, `/login`, `/register`)
-- **Health Check API:** `http://localhost:8000/api/health` (trả về `{"db":"ok", ...}` với HTTP `200`)
+### 5. Access the Application
+- **Web UI:** `http://localhost:8000` (redirects `/` to `/home`, plus `/login` and `/register`)
+- **Health Check API:** `http://localhost:8000/api/health` (returns `{"db":"ok", ...}` with HTTP `200`)
 
-### Các lệnh Docker hữu ích
+### Useful Docker Commands
 ```powershell
-# Xem log của các services
+# View container logs
 docker compose -f note-web/docker-compose.yml logs --tail=20 app mariadb redis
 
-# Dừng và gỡ container (vẫn giữ dữ liệu database trong volume mariadb_data)
+# Stop and remove containers (database data persists in the mariadb_data volume)
 docker compose -f note-web/docker-compose.yml down
 ```
 
 ---
 
-## Cách 2: Chạy trực tiếp trên máy local (Không dùng Docker)
+## Option 2: Run Directly on Local Machine (Without Docker)
 
-### 1. Yêu cầu
-- **PHP >= 8.3** (đã bật extension `pdo_sqlite` hoặc `pdo_mysql`)
+### 1. Prerequisites
+- **PHP >= 8.3** (with `pdo_sqlite` or `pdo_mysql` extension enabled)
 - **Composer**
-- **Node.js >= 20** (đã kiểm thử với Node.js `v22.15.0`) & **npm**
+- **Node.js >= 20** (tested with Node.js `v22.15.0`) & **npm**
 
-### 2. Cài đặt và cấu hình
+### 2. Installation and Setup
 
 ```powershell
 cd note-web
 
-# Cài đặt thư viện PHP & Node
+# Install PHP & Node dependencies
 composer install
 npm install
 
-# Tạo file .env (mặc định .env.example dùng SQLite)
+# Create .env (defaults to SQLite in .env.example)
 Copy-Item .env.example .env
 
-# Tạo APP_KEY và chạy migration
+# Generate application key and run migrations
 php artisan key:generate
 php artisan migrate
 ```
 
-### 3. Build frontend & chạy server
+### 3. Build Frontend Assets and Start Server
 
 ```powershell
-# Build asset Vite (hoặc chạy "npm run dev" ở terminal riêng để hot-reload)
+# Build Vite assets (or run "npm run dev" in a separate terminal for hot reload)
 npm run build
 
-# Khởi động Laravel server
+# Start Laravel development server
 php artisan serve
 ```
 
-Truy cập ứng dụng tại: `http://127.0.0.1:8000` (hoặc `http://localhost:8000`).
+Access the application at: `http://127.0.0.1:8000` (or `http://localhost:8000`).
 
 ---
 
-## Kiểm thử API với Bruno
-Mở thư mục `docs/API-Collections/` bằng **Bruno** để test các endpoint (`/api/register`, `/api/login`, `/api/logout`, `/api/notes`, `/api/health`).
-> Lưu ý: Kiểm tra lại HTTP method trong `Delete endpoint.yml` là `DELETE` trước khi chạy.
+## API Testing with Bruno
+Open `docs/API-Collections/` in **Bruno** to test the endpoints (`/api/register`, `/api/login`, `/api/logout`, `/api/notes`, `/api/health`).
+> **Note:** Make sure the HTTP method in `Delete endpoint.yml` is set to `DELETE` before running it.
