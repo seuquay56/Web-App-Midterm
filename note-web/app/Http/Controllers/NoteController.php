@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Note;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Cache;
 class NoteController extends Controller
 {
     public function index(Request $request)
@@ -13,10 +13,16 @@ class NoteController extends Controller
         // Lay id cua nguoi dang dang nhap
         $userId = $request->user()->id;
 
-        // Tim trong bang notes nhung dong co user_id trung voi nguoi dang dang nhap
-        $notes = DB::table('notes')->where('user_id', $userId)->get();
+        // Tao key rieng cho danh sach note cua tung user
+        $cacheKey = 'user_notes_' . $userId;
 
-        // Tra ket qua ve dang JSON, ma 200 la thanh cong
+        // Kiem tra Cache truoc, neu chua co thi lay tu database
+        $notes = Cache::remember($cacheKey, 300, function () use ($userId) {
+            return DB::table('notes')
+                ->where('user_id', $userId)
+                ->get();
+        });
+
         return response()->json($notes, 200);
     }
 
@@ -39,7 +45,8 @@ class NoteController extends Controller
         // Gan gia tri moi vao note va luu xuong database
         $note->fill($validated);
         $note->save();
-
+        Cache::forget('user_notes_' . $userId);
+        
         // Tra ve note da cap nhat kem ma 200
         return response()->json($note, 200);
     }
@@ -57,6 +64,9 @@ class NoteController extends Controller
             'content' => $validated['content'],
         ]);
 
+        // Xoa Cache cu sau khi tao note moi
+        Cache::forget('user_notes_' . $request->user()->id);
+
         return response()->json($note, 201);
     }
 
@@ -68,7 +78,8 @@ class NoteController extends Controller
                 ->firstOrFail();
 
             $note->delete();
-
+            Cache::forget('user_notes_' . $request->user()->id);
+            
             return response()->json([
                 'message' => 'Note deleted successfully.'
             ], 200);
