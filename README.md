@@ -76,22 +76,7 @@ docker compose -f .\note-web\docker-compose.yml logs --tail=50 mariadb
 
 MariaDB data is stored in the `mariadb_data` volume. Running `docker compose down` does not remove this volume.
 
-### 6. Open NoteApp
-
-- Register: <http://localhost:8000/register>
-- Login: <http://localhost:8000/login>
-- Notes page: <http://localhost:8000/home>
-- Health API: <http://localhost:8000/api/health>
-
-The health API should return HTTP `200` and `"db":"ok"` when Laravel can connect to MariaDB.
-
-There is no pre-created administrator account or separate admin role. Register a test account through the registration page, then use the same details to log in. Suggested test account:
-
-- Name: `Demo User`
-- Email: `demo@example.com`
-- Password: `Demo1234!`
-
-### 7. Test the API with Bruno
+### 6. Test the API with Bruno
 
 Open the `docs/API-Collections/` folder in Bruno and send the requests to `http://localhost:8000`.
 
